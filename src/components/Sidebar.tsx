@@ -30,7 +30,7 @@ interface NavItem {
   label: string;
   icon: React.ElementType;
   badge?: string | number;
-  badgeColor?: string;
+  badgeClass?: string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -51,31 +51,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Live Bazar',
       icon: Radio,
       badge: 'LIVE',
-      badgeColor: 'bg-red-500/20 text-red-400 border border-red-500/30',
+      badgeClass: 'text-rose-300 bg-rose-500/20 border border-rose-500/30 font-bold',
     },
     { id: 'local-market', label: 'Local Market', icon: Store },
-    {
-      id: 'video',
-      label: 'Video',
-      icon: Film,
-      badge: 'REELS',
-      badgeColor: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
-    },
+    { id: 'video', label: 'Video Reels', icon: Film },
     { id: 'business-deal', label: 'Business Deal', icon: Handshake },
-    { id: 'tracking', label: 'Tracking', icon: TrendingUp },
+    { id: 'tracking', label: 'Order Tracking', icon: TrendingUp },
     {
       id: 'notifications',
       label: 'Notifications',
       icon: Bell,
       badge: unreadNotificationCount > 0 ? unreadNotificationCount : undefined,
-      badgeColor: 'bg-rose-500 text-white font-bold',
+      badgeClass: 'bg-rose-600 text-white font-bold',
     },
     {
       id: 'chat',
-      label: 'Chat',
+      label: 'Messages',
       icon: MessageSquare,
       badge: unreadChatCount > 0 ? unreadChatCount : undefined,
-      badgeColor: 'bg-emerald-500 text-black font-bold',
+      badgeClass: 'bg-emerald-600 text-white font-bold',
     },
   ];
 
@@ -86,27 +80,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpenMobile && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
-      {/* Sidebar Container */}
       <aside
         id="main-sidebar"
-        className={`fixed lg:sticky top-0 lg:top-[61px] left-0 z-50 lg:z-10 h-screen lg:h-[calc(100vh-61px)] w-60 sm:w-64 bg-[#111113] border-r border-[#202025] flex flex-col transition-transform duration-300 ease-in-out ${
+        className={`fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-10 h-screen lg:h-[calc(100vh-64px)] w-60 bg-[#09120d]/95 backdrop-blur-md border-r border-emerald-900/45 flex flex-col transition-transform duration-200 ease-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        {/* Mobile Header in Drawer */}
-        <div className="flex items-center justify-between p-4 border-b border-[#202025] lg:hidden">
-          <span className="font-bold text-base text-white">GreenShop Menu</span>
+        {/* Mobile Header */}
+        <div className="flex items-center justify-between px-4 h-14 border-b border-emerald-900/50 lg:hidden">
+          <span className="font-extrabold text-base text-white">
+            Green<span className="text-emerald-400">Shop</span>
+          </span>
           <button
             onClick={onCloseMobile}
-            className="p-1 rounded-md text-neutral-400 hover:text-white"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-emerald-950/70 cursor-pointer"
+            aria-label="Close menu"
           >
             <X className="w-5 h-5" />
           </button>
@@ -123,29 +118,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 id={`sidebar-nav-${item.id}`}
                 onClick={() => handleItemClick(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-left cursor-pointer border ${
                   isActive
-                    ? 'bg-[#222329] text-white shadow-sm'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#19191d]'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-emerald-950/60 hover:translate-x-0.5 border-transparent font-medium'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive
-                        ? 'text-emerald-400'
-                        : 'text-neutral-400 group-hover:text-neutral-200'
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? 'text-emerald-400' : 'text-neutral-400'
                     }`}
                   />
-                  <span className={isActive ? 'font-semibold text-white' : ''}>
-                    {item.label}
-                  </span>
+                  <span className="truncate">{item.label}</span>
                 </div>
 
-                {item.badge && (
+                {item.badge !== undefined && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full ${
-                      item.badgeColor || 'bg-neutral-800 text-neutral-300'
+                    className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                      item.badgeClass || 'bg-emerald-950 text-emerald-300'
                     }`}
                   >
                     {item.badge}
@@ -157,7 +148,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Settings Item with Icon */}
           {onOpenSettings && (
-            <div className="pt-2 mt-2 border-t border-[#202025]">
+            <div className="pt-3 mt-3 border-t border-emerald-900/50">
               <button
                 id="sidebar-nav-settings"
                 type="button"
@@ -165,12 +156,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onCloseMobile();
                   onOpenSettings('settings');
                 }}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-neutral-400 hover:text-white hover:bg-[#19191d] transition-all text-left cursor-pointer group"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-300 hover:text-white hover:bg-emerald-950/60 hover:translate-x-0.5 transition-all duration-150 text-left cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <Settings className="w-4 h-4 text-neutral-400 group-hover:text-emerald-400 transition-colors" />
-                  <span>Settings</span>
-                </div>
+                <Settings className="w-4 h-4 text-emerald-400/90 shrink-0" />
+                <span>Settings</span>
               </button>
             </div>
           )}

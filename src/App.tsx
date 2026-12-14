@@ -21,7 +21,7 @@ import { TrustBanner } from './components/TrustBanner';
 import { INITIAL_PRODUCTS } from './data/products';
 import { INITIAL_NOTIFICATIONS } from './data/notifications';
 import { Product, CartItem, SidebarTab, AppNotification, CurrentUser, SortOption, QuickFilter } from './types';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, Phone, Mail, MapPin } from 'lucide-react';
 
 export default function App() {
   // State
@@ -34,7 +34,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<SidebarTab>('home');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
-  // Initial cart with 3 items matching screenshot badge "3"
+  // Subtle interactive ambient pointer glow on the black-green background
+  const [pointerPos, setPointerPos] = useState<{ x: number; y: number } | null>(null);
+
+  // Initial cart with 3 items
   const [cart, setCart] = useState<CartItem[]>([
     { product: INITIAL_PRODUCTS[0], quantity: 1 },
     { product: INITIAL_PRODUCTS[1], quantity: 1 },
@@ -69,7 +72,7 @@ export default function App() {
     } catch {
       // fallback
     }
-    triggerToast(`🎉 স্বাগতম, ${user.name}! আপনার প্রোফাইল তৈরি হয়েছে।`);
+    triggerToast(`স্বাগতম, ${user.name}! আপনার প্রোফাইল তৈরি হয়েছে।`);
   };
 
   const handleLogout = () => {
@@ -79,7 +82,7 @@ export default function App() {
     } catch {
       // fallback
     }
-    triggerToast('👋 সফলভাবে লগআউট করা হয়েছে।');
+    triggerToast('সফলভাবে লগআউট করা হয়েছে।');
   };
 
   // Wishlist / Favorites State (Persisted in localStorage)
@@ -103,7 +106,7 @@ export default function App() {
         // fallback
       }
       triggerToast(
-        isFav ? 'পছন্দের তালিকা থেকে সরানো হয়েছে' : '❤️ পছন্দের তালিকায় যুক্ত করা হয়েছে'
+        isFav ? 'পছন্দের তালিকা থেকে সরানো হয়েছে' : 'পছন্দের তালিকায় যুক্ত করা হয়েছে'
       );
       return updated;
     });
@@ -147,14 +150,14 @@ export default function App() {
       ...notif,
     };
     setNotifications((prev) => [newNotif, ...prev]);
-    triggerToast(`🔔 নতুন নোটিফিকেশন: ${notif.title}`);
+    triggerToast(`নতুন নোটিফিকেশন: ${notif.title}`);
   };
 
   const handleAddTestNotification = (presetType?: string) => {
     const samplePresets: Record<string, Omit<AppNotification, 'id' | 'timestamp' | 'read'>> = {
       order: {
         type: 'order',
-        title: '📦 নতুন অর্ডার প্লেস হয়েছে (#GS-9021)',
+        title: 'নতুন অর্ডার প্লেস হয়েছে (#GS-9021)',
         message: 'কাস্টমার রহিম (মিরপুর, ঢাকা) ২টি অর্গানিক হানি জার অর্ডার করেছেন। মোট বিল: ৳ ১,১৫০।',
         linkTab: 'tracking',
         actionLabel: 'অর্ডার ট্র্যাক করুন',
@@ -162,7 +165,7 @@ export default function App() {
       },
       product: {
         type: 'product',
-        title: '🌿 নতুন পণ্য মার্কেটপ্লেসে যুক্ত হয়েছে!',
+        title: 'নতুন পণ্য মার্কেটপ্লেসে যুক্ত হয়েছে',
         message: 'রংপুর গ্রিন নার্সারি "ন্যাচারাল বনসাই ফাইকাস" আপলোড করেছে। স্টক সীমিত!',
         linkTab: 'marketplace',
         actionLabel: 'মার্কেটপ্লেস দেখুন',
@@ -170,7 +173,7 @@ export default function App() {
       },
       live: {
         type: 'live',
-        title: '🔴 নতুন লাইভ বাজার শুরু হয়েছে!',
+        title: 'নতুন লাইভ বাজার শুরু হয়েছে',
         message: 'সিলেট ব্লেন্ডস স্টোর সরাসরি শ্রীমঙ্গল চা বাগান থেকে লাইভ সেলিং শুরু করেছে। এখনই যুক্ত হোন!',
         linkTab: 'live-bazar',
         actionLabel: 'লাইভ দেখুন',
@@ -178,7 +181,7 @@ export default function App() {
       },
       chat: {
         type: 'chat',
-        title: '💬 সেলারের নতুন উত্তর এসেছে',
+        title: 'সেলারের নতুন উত্তর এসেছে',
         message: 'গ্রিন নার্সারি সাপোর্ট: "আপনার বনসাই আজই বিশেষ প্যাকেজিংয়ে পাঠানো হবে।"',
         linkTab: 'chat',
         actionLabel: 'চ্যাট অপেন করুন',
@@ -212,9 +215,8 @@ export default function App() {
       }
       return [...prev, { product, quantity }];
     });
-    triggerToast(`Added "${product.title}" to cart`);
+    triggerToast(`"${product.title}" কার্টে যুক্ত হয়েছে`);
 
-    // Add notification to notification center
     const cartNotif: AppNotification = {
       id: `notif-${Date.now()}`,
       type: 'order',
@@ -231,7 +233,7 @@ export default function App() {
     const orderNotif: AppNotification = {
       id: `notif-${Date.now()}`,
       type: 'order',
-      title: `অর্ডার নিশ্চিত হয়েছে! (#${orderId}) 🎉`,
+      title: `অর্ডার নিশ্চিত হয়েছে (#${orderId})`,
       message: `আপনার মোট ৳ ${total.toLocaleString()} টাকার (${itemCount}টি আইটেম) অর্ডার সফলভাবে নিশ্চিত হয়েছে। পার্সেল ট্র্যাক করুন।`,
       timestamp: 'এইমাত্র',
       read: false,
@@ -265,18 +267,16 @@ export default function App() {
     setCart([]);
   };
 
-  // Handle Chat with seller from product modal
   const handleChatWithSeller = (product: Product) => {
     setSelectedProductForChat(product);
     setActiveTab('chat');
   };
 
-  // Sidebar tab click handler
   const handleSelectTab = (tab: SidebarTab) => {
     setActiveTab(tab);
   };
 
-  // Filtered & sorted products based on search, category, quick filter, and sort order
+  // Filtered & sorted products
   const filteredProducts = useMemo(() => {
     const matched = products.filter((product) => {
       const matchesSearch =
@@ -316,18 +316,25 @@ export default function App() {
   }, [products, selectedCategory, searchQuery, favorites, quickFilter, sortBy]);
 
   const totalCartCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const isDashboard = activeTab === 'dashboard';
-  const isChat = activeTab === 'chat';
-  const isTracking = activeTab === 'tracking';
+  const isLightFullBleedView = activeTab === 'dashboard' || activeTab === 'chat' || activeTab === 'tracking';
 
   return (
     <div
-      className={`min-h-screen ${
-        isDashboard || isChat || isTracking
-          ? 'bg-[#ebf3fa] text-neutral-900'
-          : 'bg-[#111113] text-neutral-100'
-      } flex flex-col font-sans selection:bg-emerald-500 selection:text-black transition-colors duration-200`}
+      onMouseMove={(e) => setPointerPos({ x: e.clientX, y: e.clientY })}
+      onMouseLeave={() => setPointerPos(null)}
+      className="relative min-h-screen greenshop-canvas text-neutral-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-neutral-950"
     >
+      {/* Subtle interactive emerald ambient light following pointer */}
+      {pointerPos && !isLightFullBleedView && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
+          style={{
+            background: `radial-gradient(520px circle at ${pointerPos.x}px ${pointerPos.y}px, rgba(16, 185, 129, 0.085), transparent 65%)`,
+          }}
+        />
+      )}
+
       {/* Top Header */}
       <Header
         searchQuery={searchQuery}
@@ -348,7 +355,7 @@ export default function App() {
       />
 
       {/* Main Layout: Left Sidebar + Content Area */}
-      <div className="flex-1 flex w-full max-w-[1920px] mx-auto">
+      <div className="relative z-10 flex-1 flex w-full max-w-[1920px] mx-auto">
         {/* Left Sidebar */}
         <Sidebar
           activeTab={activeTab}
@@ -366,12 +373,11 @@ export default function App() {
         {/* Center/Right Content Area */}
         <main
           className={`flex-1 ${
-            isDashboard || isChat || isTracking
-              ? 'p-0 overflow-y-auto bg-[#ebf3fa]'
+            isLightFullBleedView
+              ? 'p-0 overflow-y-auto bg-[#eef5f1] text-neutral-900'
               : 'px-3 sm:px-5 lg:px-6 py-4 overflow-y-auto'
           } max-w-full`}
         >
-          {/* Main Content Router */}
           {activeTab === 'chat' ? (
             <ChatView
               onToggleMobileSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
@@ -386,10 +392,10 @@ export default function App() {
             />
           ) : activeTab === 'home' || activeTab === 'marketplace' ? (
             <div>
-              {/* Trust & Guarantee Micro-Strip */}
+              {/* Trust & Guarantee Strip */}
               <TrustBanner />
 
-              {/* Ad Board (Admin Controlled) in the gap between Header Search and Categories */}
+              {/* Hero Promotional Banner */}
               <AdBoard onSelectCategory={setSelectedCategory} />
 
               {/* Category Filter Chips, Quick Filters & Sorting */}
@@ -405,40 +411,43 @@ export default function App() {
                 totalResults={filteredProducts.length}
               />
 
-              {/* Product Grid Header info if searching or in Wishlist */}
+              {/* Active Search Feedback */}
               {searchQuery && (
-                <div className="mb-4 flex items-center justify-between text-xs text-neutral-400">
+                <div className="mb-4 flex items-center justify-between text-xs text-neutral-300 bg-[#0d1813]/90 px-3.5 py-2.5 rounded-lg border border-emerald-900/50">
                   <span>
-                    Showing results for <strong className="text-white">"{searchQuery}"</strong> ({filteredProducts.length} items found)
+                    সার্চ ফলাফল: <strong className="text-white">"{searchQuery}"</strong> ({filteredProducts.length}টি পণ্য)
                   </span>
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-emerald-400 hover:underline cursor-pointer"
+                    className="text-emerald-400 font-semibold hover:underline cursor-pointer"
                   >
-                    Clear Search
+                    সার্চ মুছুন
                   </button>
                 </div>
               )}
 
+              {/* Wishlist Active Banner */}
               {selectedCategory === 'Wishlist' && (
-                <div className="mb-4 flex items-center justify-between p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs">
-                  <span className="font-bold text-rose-300">
-                    ❤️ আপনার পছন্দের তালিকাভুক্ত প্রোডাক্টসমূহ ({filteredProducts.length}টি)
+                <div className="mb-4 flex items-center justify-between px-4 py-3 rounded-lg bg-rose-950/40 border border-rose-500/30 text-xs">
+                  <span className="font-semibold text-rose-200">
+                    আপনার পছন্দের তালিকাভুক্ত পণ্য ({filteredProducts.length}টি)
                   </span>
                   <button
+                    type="button"
                     onClick={() => setSelectedCategory('All')}
-                    className="text-neutral-400 hover:text-white underline cursor-pointer"
+                    className="text-emerald-300 hover:text-white font-medium underline cursor-pointer"
                   >
-                    সবগুলো প্রোডাক্ট দেখুন
+                    সব পণ্য দেখুন
                   </button>
                 </div>
               )}
 
-              {/* 6-Column Grid matching the screenshot */}
+              {/* Product Grid */}
               {filteredProducts.length > 0 ? (
                 <div
                   id="products-grid-container"
-                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-3.5"
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"
                 >
                   {filteredProducts.map((product) => {
                     const isInCart = cart.some((i) => i.product.id === product.id);
@@ -458,26 +467,125 @@ export default function App() {
                   })}
                 </div>
               ) : (
-                <div className="py-16 text-center text-neutral-400 bg-[#16171c] rounded-2xl border border-[#252630] p-8">
-                  <p className="text-sm font-medium text-white mb-1">
-                    No products found matching your search.
+                <div className="py-16 text-center bg-[#0d1813]/90 rounded-xl border border-emerald-900/50 p-8">
+                  <p className="text-sm font-semibold text-white mb-1">
+                    আপনার খোঁজার সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি।
                   </p>
-                  <p className="text-xs text-neutral-500 mb-4">
-                    Try another category or search term like "Tea", "Pottery", or "Handmade".
+                  <p className="text-xs text-neutral-400 mb-4">
+                    অন্য ক্যাটাগরি নির্বাচন করুন অথবা "Tea", "Pottery", বা "Honey" লিখে খুঁজুন।
                   </p>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedCategory('All');
                       setSearchQuery('');
                       setQuickFilter('all');
                       setSortBy('featured');
                     }}
-                    className="px-4 py-2 bg-[#252630] hover:bg-[#30323e] text-emerald-400 rounded-xl text-xs font-semibold cursor-pointer"
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                   >
-                    Reset Filters
+                    সব ফিল্টার রিসেট করুন
                   </button>
                 </div>
               )}
+
+              {/* Storefront Footer in Obsidian-Emerald Blend */}
+              <footer className="mt-10 pt-8 pb-6 border-t border-emerald-900/50 bg-[#08110c]/90 -mx-3 sm:-mx-5 lg:-mx-6 px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs text-neutral-400">
+                  <div className="space-y-2">
+                    <div className="text-base font-extrabold tracking-tight text-white">
+                      Green<span className="text-emerald-400">Shop</span>
+                    </div>
+                    <p className="leading-relaxed text-neutral-400">
+                      সরাসরি বাংলাদেশের বিশ্বস্ত খামারি ও কারিগরদের কাছ থেকে খাঁটি অর্গানিক খাবার, গাছ ও হস্তশিল্প পণ্য আপনার দরজায়।
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-neutral-100">কাস্টমার কেয়ার</h4>
+                    <ul className="space-y-1.5">
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('tracking')}
+                          className="hover:text-emerald-400 transition-colors cursor-pointer"
+                        >
+                          অর্ডার ট্র্যাক করুন
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickMenuSection('settings');
+                            setIsQuickMenuOpen(true);
+                          }}
+                          className="hover:text-emerald-400 transition-colors cursor-pointer"
+                        >
+                          সেটিংস (Settings)
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickMenuSection('report');
+                            setIsQuickMenuOpen(true);
+                          }}
+                          className="hover:text-emerald-400 transition-colors cursor-pointer"
+                        >
+                          সমস্যা রিপোর্ট করুন
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickMenuSection('customer_service');
+                            setIsQuickMenuOpen(true);
+                          }}
+                          className="hover:text-emerald-400 transition-colors cursor-pointer"
+                        >
+                          কাস্টমার সার্ভিস
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-neutral-100">যোগাযোগ</h4>
+                    <ul className="space-y-1.5 text-neutral-400">
+                      <li className="flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="tabular-nums">01712-987654 (সকাল ৯টা – রাত ১১টা)</span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>support@greenshopbd.com</span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>মিরপুর ১০, ঢাকা-১২১৬, বাংলাদেশ</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-neutral-100">নিরাপদ পেমেন্ট</h4>
+                    <p className="text-neutral-300 leading-relaxed">
+                      Cash on Delivery • bKash • Nagad • Rocket
+                    </p>
+                    <p className="text-[11px] text-emerald-400/90">
+                      ৳১,৫০০+ অর্ডারে সারাদেশে ফ্রি হোম ডেলিভারি।
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-emerald-950/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
+                  <span>© 2026 GreenShop Bangladesh. সর্বস্বত্ব সংরক্ষিত।</span>
+                  <span>৭ দিনের সহজ রিটার্ন ও ১০০% খাঁটি পণ্যের নিশ্চয়তা</span>
+                </div>
+              </footer>
             </div>
           ) : activeTab === 'live-bazar' ? (
             <LiveBazarView
@@ -497,73 +605,81 @@ export default function App() {
               onAddToCart={handleAddToCart}
             />
           ) : activeTab === 'business-deal' ? (
-            <div className="space-y-6 max-w-4xl mx-auto">
+            <div className="space-y-5 max-w-4xl mx-auto">
               <div>
-                <h2 className="text-xl font-bold text-white mb-1">B2B Wholesale & Business Deals</h2>
+                <h2 className="text-xl font-bold text-white mb-1">
+                  B2B Wholesale & Business Deals
+                </h2>
                 <p className="text-xs text-neutral-400">
-                  Direct bulk supply of Sylhet organic whole tea and terracotta restaurant pottery at trade rates.
+                  সিলেটের অর্গানিক চা এবং রেস্টুরেন্টের জন্য টেরাকোটা ক্রোকারিজ পাইকারি মূল্যে সরাসরি সরবরাহ।
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-[#17181e] rounded-xl p-5 border border-[#282933] flex flex-col justify-between">
+                <div className="bg-[#0e1914]/90 rounded-xl p-5 border border-emerald-900/50 hover:border-emerald-500/45 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wide">
                       Bulk Wholesale • 25kg+
                     </span>
-                    <h3 className="text-base font-bold text-white mt-1">Sylhet Garden Direct Tea Consignment</h3>
-                    <p className="text-xs text-neutral-400 mt-2">
+                    <h3 className="text-base font-bold text-white mt-1">
+                      Sylhet Garden Direct Tea Consignment
+                    </h3>
+                    <p className="text-xs text-neutral-300 mt-2 leading-relaxed">
                       Supplying premium cafes, resorts, and eco-brands. Vacuum packed with laboratory test certificates and traceability.
                     </p>
-                    <div className="mt-4 p-3 bg-[#121317] rounded-lg text-xs space-y-1">
+                    <div className="mt-4 p-3 bg-[#09120e] border border-emerald-900/50 rounded-lg text-xs space-y-1">
                       <div className="flex justify-between text-neutral-300">
                         <span>Wholesale Rate:</span>
-                        <span className="font-bold text-emerald-400">৳ 1,200 / kg</span>
+                        <span className="font-bold text-emerald-400 tabular-nums">৳ 1,200 / kg</span>
                       </div>
                       <div className="flex justify-between text-neutral-400 text-[11px]">
-                        <span>MOQ:</span>
+                        <span>Minimum Order (MOQ):</span>
                         <span>10 kg</span>
                       </div>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedProductForChat(INITIAL_PRODUCTS[0]);
                       setActiveTab('chat');
                     }}
-                    className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Inquire via B2B Chat</span>
                   </button>
                 </div>
 
-                <div className="bg-[#17181e] rounded-xl p-5 border border-[#282933] flex flex-col justify-between">
+                <div className="bg-[#0e1914]/90 rounded-xl p-5 border border-emerald-900/50 hover:border-emerald-500/45 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wide">
                       Artisan Contract • 100+ Pieces
                     </span>
-                    <h3 className="text-base font-bold text-white mt-1">Custom Embossed Terracotta Crockery</h3>
-                    <p className="text-xs text-neutral-400 mt-2">
+                    <h3 className="text-base font-bold text-white mt-1">
+                      Custom Embossed Terracotta Crockery
+                    </h3>
+                    <p className="text-xs text-neutral-300 mt-2 leading-relaxed">
                       Custom brand stamp on artisanal clay tea sets, cups, and bowls for restaurants, corporate gifts, and export.
                     </p>
-                    <div className="mt-4 p-3 bg-[#121317] rounded-lg text-xs space-y-1">
+                    <div className="mt-4 p-3 bg-[#09120e] border border-emerald-900/50 rounded-lg text-xs space-y-1">
                       <div className="flex justify-between text-neutral-300">
                         <span>Unit Rate:</span>
-                        <span className="font-bold text-amber-400">৳ 280 / set</span>
+                        <span className="font-bold text-amber-400 tabular-nums">৳ 280 / set</span>
                       </div>
                       <div className="flex justify-between text-neutral-400 text-[11px]">
-                        <span>MOQ:</span>
+                        <span>Minimum Order (MOQ):</span>
                         <span>50 sets</span>
                       </div>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedProductForChat(INITIAL_PRODUCTS[1]);
                       setActiveTab('chat');
                     }}
-                    className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Inquire via B2B Chat</span>
@@ -582,7 +698,7 @@ export default function App() {
                 const publishNotif: AppNotification = {
                   id: `notif-${Date.now()}`,
                   type: 'product',
-                  title: `নতুন প্রোডাক্ট পোস্ট: ${newProd.title} 🚀`,
+                  title: `নতুন প্রোডাক্ট পোস্ট: ${newProd.title}`,
                   message: `আপনার পোস্ট সফলভাবে পাবলিশ হয়েছে (৳ ${newProd.price})। এটি প্রোফাইল ও মার্কেটপ্লেসে লাইভ প্রদর্শিত হচ্ছে।`,
                   timestamp: 'এইমাত্র',
                   read: false,
@@ -591,7 +707,7 @@ export default function App() {
                   priority: 'high',
                 };
                 setNotifications((prev) => [publishNotif, ...prev]);
-                triggerToast(`🎉 "${newProd.title}" is now published on GreenShop!`);
+                triggerToast(`"${newProd.title}" সফলভাবে পাবলিশ হয়েছে!`);
               }}
             />
           ) : activeTab === 'notifications' ? (
@@ -610,10 +726,9 @@ export default function App() {
         </main>
       </div>
 
-      {/* Toast Notification */}
+      {/* Clean Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1b1c23] border border-emerald-500/50 text-white text-xs font-medium shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#0d1c15] border border-emerald-500/40 text-emerald-50 text-xs font-medium shadow-xl">
           <span>{toastMessage}</span>
         </div>
       )}

@@ -8,9 +8,8 @@ import {
   User,
   LogOut,
   X,
-  Sparkles,
   Plus,
-  ArrowLeft
+  ArrowLeft,
 } from 'lucide-react';
 import { SidebarTab, CurrentUser, Product } from '../types';
 
@@ -50,15 +49,12 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const isNotificationActive = activeTab === 'notifications';
 
-  // Live search preview state
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // User profile dropdown state
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
@@ -72,7 +68,6 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Filtered live search suggestions
   const searchMatches = useMemo(() => {
     if (!searchQuery.trim() || !products.length) return [];
     const q = searchQuery.toLowerCase().trim();
@@ -87,10 +82,10 @@ export const Header: React.FC<HeaderProps> = ({
   }, [searchQuery, products]);
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-2 sm:px-4 md:px-6 py-2 sm:py-2.5 md:py-3 bg-[#121215]/95 backdrop-blur-md border-b border-[#232328] text-white">
-      {/* Left: Mobile Menu & Brand Logo */}
+    <header className="sticky top-0 z-30 flex items-center justify-between px-3 sm:px-5 md:px-6 h-14 sm:h-16 bg-[#0a140f]/90 backdrop-blur-md border-b border-emerald-900/50 text-neutral-100">
+      {/* Left: Mobile Sidebar Toggle & Brand Wordmark */}
       <div
-        className={`items-center gap-1.5 sm:gap-2.5 shrink-0 ${
+        className={`items-center gap-2 shrink-0 ${
           isSearchFocused ? 'hidden sm:flex' : 'flex'
         }`}
       >
@@ -98,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
           id="mobile-sidebar-toggle-btn"
           onClick={onToggleMobileSidebar}
           aria-label="Open navigation menu"
-          className="lg:hidden p-1.5 sm:p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-[#1f2026] border border-transparent hover:border-neutral-700/50 transition-all active:scale-95 cursor-pointer"
+          className="lg:hidden p-2 -ml-1 rounded-lg text-neutral-300 hover:text-white hover:bg-emerald-950/70 transition-colors cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -107,32 +102,36 @@ export const Header: React.FC<HeaderProps> = ({
           <a
             href="#"
             id="brand-logo-link"
-            className="flex items-center group transition-transform active:scale-95 select-none shrink-0"
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectTab('home');
+            }}
+            className="flex items-center select-none shrink-0 group"
           >
-            <span className="text-base sm:text-xl font-bold tracking-tight text-white inline-flex items-center whitespace-nowrap">
+            <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap transition-opacity group-hover:opacity-90">
               Green<span className="text-emerald-400">Shop</span>
             </span>
           </a>
         )}
       </div>
 
-      {/* Center: Search Bar with Live Preview Dropdown */}
+      {/* Center: Expandable Search Bar */}
       <div
-        className={`flex-1 min-w-[85px] relative transition-all duration-200 ${
+        className={`flex-1 min-w-[90px] relative transition-all duration-200 ${
           isSearchFocused
-            ? 'max-w-2xl mx-1.5 sm:mx-3 md:mx-4'
-            : 'max-w-xl mx-1.5 sm:mx-4 md:mx-8'
+            ? 'max-w-2xl mx-1 sm:mx-3 md:mx-4'
+            : 'max-w-xl mx-2 sm:mx-4 md:mx-8'
         }`}
         ref={searchContainerRef}
       >
-        <div className="relative flex items-center group">
+        <div className="relative flex items-center">
           {isSearchFocused && (
             <button
               type="button"
               onClick={() => setIsSearchFocused(false)}
               aria-label="Close search focus"
               title="পিছনে যান"
-              className="mr-1.5 p-1.5 rounded-full bg-[#1a1b20] hover:bg-[#242630] text-neutral-300 hover:text-emerald-400 border border-neutral-800 transition-colors shrink-0 cursor-pointer"
+              className="mr-2 p-2 rounded-lg bg-[#112019] hover:bg-emerald-900/70 text-emerald-200 border border-emerald-800/50 transition-colors shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -154,13 +153,13 @@ export const Header: React.FC<HeaderProps> = ({
                 onSearchChange(e.target.value);
                 setIsSearchFocused(true);
               }}
-              placeholder="Search products..."
+              placeholder="পণ্য খুঁজুন (চা, মধু, মাটির পাত্র)..."
               className={`w-full h-9 sm:h-10 pl-3.5 sm:pl-4 ${
-                searchQuery ? 'pr-14 sm:pr-16' : 'pr-9 sm:pr-10'
-              } text-xs sm:text-sm bg-[#1a1b20] text-neutral-100 placeholder-neutral-500 rounded-full border border-neutral-800 focus:border-emerald-500 focus:bg-[#1e1f25] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200`}
+                searchQuery ? 'pr-16' : 'pr-10'
+              } text-xs sm:text-sm bg-[#0f1c16] text-neutral-100 placeholder-neutral-400 rounded-lg border border-emerald-900/60 hover:border-emerald-700/70 focus:bg-[#0b1510] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
             />
 
-            <div className="absolute right-2.5 sm:right-3 flex items-center gap-1">
+            <div className="absolute right-2 flex items-center gap-0.5">
               {searchQuery && (
                 <button
                   type="button"
@@ -168,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onSearchChange('');
                     setIsSearchFocused(false);
                   }}
-                  className="p-1 text-neutral-400 hover:text-white rounded-full hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="p-1.5 text-neutral-400 hover:text-white rounded-md hover:bg-emerald-950/70 transition-colors cursor-pointer"
                   title="সার্চ ক্লিয়ার করুন"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -177,27 +176,26 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="global-search-btn"
                 aria-label="Search"
-                className="p-1 text-neutral-400 hover:text-emerald-400 transition-colors cursor-pointer"
+                className="p-1.5 text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Search className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Live Search Instant Preview Dropdown */}
+        {/* Live Search Preview Dropdown */}
         {isSearchFocused && searchQuery.trim().length > 0 && (
-          <div className="absolute left-0 right-0 top-full mt-2 bg-[#171821] border border-[#2c2e3c] rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-2 border-b border-[#262835] flex items-center justify-between text-[11px] text-neutral-400 px-3">
-              <span className="flex items-center gap-1 font-bold text-emerald-400">
-                <Sparkles className="w-3 h-3" />
-                <span>লাইভ সার্চ ফলাফল ({searchMatches.length})</span>
+          <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#0d1914] border border-emerald-800/60 rounded-xl shadow-2xl z-50 overflow-hidden">
+            <div className="px-3.5 py-2 bg-[#09120e] border-b border-emerald-900/50 flex items-center justify-between text-xs text-neutral-400">
+              <span className="font-semibold text-emerald-300">
+                সার্চ ফলাফল ({searchMatches.length})
               </span>
-              <span>"{searchQuery}"</span>
+              <span className="truncate max-w-[160px]">"{searchQuery}"</span>
             </div>
 
             {searchMatches.length > 0 ? (
-              <div className="divide-y divide-[#222430] max-h-72 overflow-y-auto">
+              <div className="divide-y divide-emerald-950/80 max-h-72 overflow-y-auto">
                 {searchMatches.map((prod) => (
                   <div
                     key={prod.id}
@@ -205,21 +203,24 @@ export const Header: React.FC<HeaderProps> = ({
                       onViewProduct?.(prod);
                       setIsSearchFocused(false);
                     }}
-                    className="p-2 sm:p-2.5 flex items-center justify-between gap-2.5 hover:bg-[#20222d] transition-colors cursor-pointer group"
+                    className="p-2.5 flex items-center justify-between gap-3 hover:bg-emerald-950/50 transition-colors cursor-pointer group"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <img
                         src={prod.image}
                         alt={prod.title}
-                        className="w-10 h-10 rounded-xl object-cover border border-emerald-500/30 shrink-0"
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-lg object-cover border border-emerald-900/60 shrink-0 bg-neutral-900"
                       />
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors truncate">
+                        <h4 className="text-xs sm:text-sm font-semibold text-neutral-100 group-hover:text-emerald-400 transition-colors truncate">
                           {prod.title}
                         </h4>
-                        <div className="flex items-center gap-2 text-[10px] text-neutral-400">
-                          <span className="text-emerald-400 font-bold">৳{prod.price}</span>
-                          <span>•</span>
+                        <div className="flex items-center gap-1.5 text-xs text-neutral-400">
+                          <span className="text-emerald-400 font-bold tabular-nums">
+                            ৳{prod.price}
+                          </span>
+                          <span>·</span>
                           <span className="truncate">{prod.category}</span>
                         </div>
                       </div>
@@ -232,10 +233,10 @@ export const Header: React.FC<HeaderProps> = ({
                           e.stopPropagation();
                           onAddToCart(prod);
                         }}
-                        className="p-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white transition-all shrink-0 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 transition-colors shrink-0 cursor-pointer"
                         title="কার্টে যোগ করুন"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -243,73 +244,72 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             ) : (
               <div className="p-4 text-center text-xs text-neutral-400">
-                <span>"{searchQuery}" দিয়ে কোনো প্রোডাক্ট খুঁজে পাওয়া যায়নি।</span>
+                "{searchQuery}" দিয়ে কোনো প্রোডাক্ট খুঁজে পাওয়া যায়নি।
               </div>
             )}
           </div>
         )}
       </div>
 
-      {/* Right Controls: Sign Up / Profile, Notification and Shop Icons */}
+      {/* Right Controls: Sign Up / Profile, Notifications & Cart */}
       <div
-        className={`items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0 ${
+        className={`items-center gap-1.5 sm:gap-2.5 shrink-0 ${
           isSearchFocused ? 'hidden sm:flex' : 'flex'
         }`}
       >
-        
-        {/* Sign Up Button (Visible only when user is NOT logged in) */}
         {!currentUser?.isLoggedIn ? (
           <button
             id="header-signup-btn"
             onClick={onOpenAuth}
             title="গ্রিনশপে সাইন আপ বা লগইন করুন"
-            className="flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-600 hover:from-emerald-500 hover:to-green-500 active:scale-95 text-white font-bold text-xs shadow-md shadow-emerald-950/40 border border-emerald-400/40 transition-all cursor-pointer group shrink-0 whitespace-nowrap"
+            className="px-3 sm:px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            {/* GreenShop Shopping Bag Icon */}
-            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-              <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
-            </div>
-            <span className="tracking-tight text-xs font-bold">Sign Up</span>
+            Sign Up
           </button>
         ) : (
-          /* Logged In User Profile Pill (Signup button vanishes, User Name is displayed) */
           <div className="relative shrink-0" ref={userMenuRef}>
             <button
               id="header-user-profile-btn"
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex items-center gap-1.5 sm:gap-2 pl-1.5 pr-2.5 sm:pr-3 py-1 sm:py-1.5 rounded-full bg-[#1b1c24] hover:bg-[#232530] border border-[#2e303d] hover:border-emerald-500/50 text-white transition-all cursor-pointer group shadow-sm active:scale-95"
+              className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#0f1c16] hover:bg-emerald-950/80 border border-emerald-900/60 hover:border-emerald-600/50 text-neutral-100 transition-all cursor-pointer"
               title={`লগইন আছেন: ${currentUser.name}`}
             >
               <img
-                src={currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80'}
+                src={
+                  currentUser.avatar ||
+                  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80'
+                }
                 alt={currentUser.name}
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-400/60"
+                referrerPolicy="no-referrer"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-500/40"
               />
-              <span className="text-xs font-bold text-emerald-400 max-w-[80px] sm:max-w-[120px] truncate">
+              <span className="text-xs font-semibold text-neutral-100 max-w-[80px] sm:max-w-[120px] truncate">
                 {currentUser.name}
               </span>
             </button>
 
-            {/* Profile Dropdown Menu */}
             {isUserMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-[#16171f] border border-[#2b2d39] rounded-2xl p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="p-2 border-b border-[#242633] mb-1">
-                  <div className="flex items-center gap-2">
+              <div className="absolute right-0 top-full mt-2 w-56 bg-[#0d1914] border border-emerald-800/60 rounded-xl p-1.5 shadow-2xl z-50">
+                <div className="p-2.5 border-b border-emerald-900/50 mb-1">
+                  <div className="flex items-center gap-2.5">
                     <img
-                      src={currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80'}
+                      src={
+                        currentUser.avatar ||
+                        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80'
+                      }
                       alt={currentUser.name}
-                      className="w-9 h-9 rounded-full object-cover border-2 border-emerald-400"
+                      referrerPolicy="no-referrer"
+                      className="w-9 h-9 rounded-full object-cover border border-emerald-500/40"
                     />
                     <div className="overflow-hidden">
-                      <p className="text-xs font-bold text-white truncate">{currentUser.name}</p>
-                      <p className="text-[10px] text-neutral-400 truncate">{currentUser.phoneOrEmail}</p>
+                      <p className="text-xs font-bold text-white truncate">
+                        {currentUser.name}
+                      </p>
+                      <p className="text-[11px] text-neutral-400 truncate">
+                        {currentUser.phoneOrEmail}
+                      </p>
                     </div>
                   </div>
-                  {currentUser.provider === 'facebook' && (
-                    <span className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded-md">
-                      ✓ Facebook লিঙ্কড প্রোফাইল
-                    </span>
-                  )}
                 </div>
 
                 <button
@@ -317,7 +317,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onSelectTab('profile');
                     setIsUserMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-200 hover:text-white hover:bg-[#20222d] rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white hover:bg-emerald-950/60 rounded-lg transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4 text-emerald-400" />
                   <span>আমার প্রোফাইল দেখুন</span>
@@ -328,81 +328,70 @@ export const Header: React.FC<HeaderProps> = ({
                     onSelectTab('tracking');
                     setIsUserMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-200 hover:text-white hover:bg-[#20222d] rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white hover:bg-emerald-950/60 rounded-lg transition-colors cursor-pointer"
                 >
-                  <ShoppingBag className="w-4 h-4 text-amber-400" />
+                  <ShoppingBag className="w-4 h-4 text-emerald-400" />
                   <span>আমার অর্ডারসমূহ</span>
                 </button>
 
-                <div className="border-t border-[#242633] my-1"></div>
+                <div className="border-t border-emerald-900/50 my-1" />
 
                 <button
                   onClick={() => {
                     setIsUserMenuOpen(false);
                     onLogout?.();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4 text-rose-400" />
-                  <span>লগআউট করুন (Log Out)</span>
+                  <LogOut className="w-4 h-4" />
+                  <span>লগআউট করুন</span>
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {/* Professional Notification Icon Button */}
+        {/* Notification Icon Button */}
         <button
           id="header-notification-btn"
           onClick={() => onSelectTab('notifications')}
           title="বিজ্ঞপ্তি (Notifications)"
           aria-label={`Notifications, ${unreadNotificationCount} unread`}
-          className={`relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl transition-all duration-200 active:scale-95 group cursor-pointer ${
+          className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg transition-all active:scale-95 cursor-pointer border ${
             isNotificationActive
-              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/50 shadow-sm shadow-emerald-500/20'
-              : 'bg-[#1a1b20] hover:bg-[#23242c] text-neutral-300 hover:text-white border border-[#2b2d37] hover:border-emerald-500/40 shadow-sm'
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : 'bg-[#0f1c16] hover:bg-emerald-950/80 text-neutral-300 hover:text-white border-emerald-900/60 hover:border-emerald-700/60'
           }`}
         >
-          <Bell className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-12" />
-          
+          <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+
           {unreadNotificationCount > 0 && (
-            <>
-              {/* Subtle pulsing indicator ring */}
-              <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-              </span>
-              
-              {/* High-visibility counter badge */}
-              <span
-                id="header-notification-badge"
-                className="absolute -top-1.5 -right-1.5 min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-[20px] px-1 bg-gradient-to-r from-rose-500 to-red-600 text-white text-[9px] sm:text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-[#121215] shadow-md shadow-rose-950/60"
-              >
-                {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-              </span>
-            </>
+            <span
+              id="header-notification-badge"
+              className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-[#0a140f] tabular-nums"
+            >
+              {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+            </span>
           )}
         </button>
 
-        {/* Professional Shop / Cart Icon Button */}
+        {/* Cart Button */}
         <button
           id="header-cart-floating-btn"
           onClick={onOpenCart}
           title="শপ কার্ট (Shopping Cart)"
           aria-label={`View shop cart, ${cartCount} items`}
-          className="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-medium shadow-md shadow-emerald-950/50 hover:shadow-emerald-500/30 border border-emerald-400/30 transition-all duration-200 active:scale-95 group cursor-pointer"
+          className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#0f1c16] hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/50 hover:border-emerald-500 active:scale-95 transition-all cursor-pointer"
         >
-          <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:scale-110" />
-          
-          {cartCount > 0 ? (
+          <ShoppingCart className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+
+          {cartCount > 0 && (
             <span
               id="cart-badge-count"
-              className="absolute -top-1.5 -right-1.5 min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-[20px] px-1 bg-[#0a1a12] border-2 border-emerald-400 text-emerald-300 text-[9px] sm:text-[10px] font-black rounded-full flex items-center justify-center shadow-lg"
+              className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-emerald-500 text-neutral-950 text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-[#0a140f] tabular-nums"
             >
               {cartCount > 99 ? '99+' : cartCount}
             </span>
-          ) : (
-            /* Subtle active shop indicator dot if cart is empty */
-            <span className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-white/70"></span>
           )}
         </button>
       </div>

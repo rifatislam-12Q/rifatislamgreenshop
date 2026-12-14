@@ -3,17 +3,14 @@ import {
   X,
   Lock,
   Phone,
-  Mail,
   CheckCircle2,
   Eye,
   EyeOff,
-  User,
   Shield,
   Calendar,
-  Sparkles,
   ArrowRight,
   ShoppingBag,
-  Leaf
+  Leaf,
 } from 'lucide-react';
 import { CurrentUser } from '../types';
 
@@ -37,6 +34,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
   const [avatarIndex, setAvatarIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [successUser, setSuccessUser] = useState<CurrentUser | null>(null);
+  const [recoveryNotice, setRecoveryNotice] = useState(false);
 
   const sampleAvatars = [
     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
@@ -56,7 +54,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         avatar: sampleAvatars[0],
         isLoggedIn: true,
         provider: 'manual',
-        joinedDate: 'আজকে'
+        joinedDate: 'আজকে',
       };
       setIsLoading(false);
       setSuccessUser(demoUser);
@@ -64,17 +62,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         onLoginSuccess(demoUser);
         onClose();
         setSuccessUser(null);
-      }, 1000);
-    }, 600);
+      }, 900);
+    }, 500);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const fullName = mode === 'signup'
-      ? `${firstName.trim()} ${lastName.trim()}`.trim() || 'গ্রিনশপ ইউজার'
-      : emailOrPhone.split('@')[0] || 'গ্রিনশপ ইউজার';
+    const fullName =
+      mode === 'signup'
+        ? `${firstName.trim()} ${lastName.trim()}`.trim() || 'গ্রিনশপ ইউজার'
+        : emailOrPhone.split('@')[0] || 'গ্রিনশপ ইউজার';
 
     setTimeout(() => {
       const newUser: CurrentUser = {
@@ -83,7 +82,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         avatar: sampleAvatars[avatarIndex],
         isLoggedIn: true,
         provider: 'manual',
-        joinedDate: 'আজকে'
+        joinedDate: 'আজকে',
       };
       setIsLoading(false);
       setSuccessUser(newUser);
@@ -91,40 +90,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         onLoginSuccess(newUser);
         onClose();
         setSuccessUser(null);
-      }, 1000);
-    }, 600);
+      }, 900);
+    }, 500);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-md bg-[#16171d] border border-emerald-500/30 rounded-3xl overflow-hidden shadow-2xl text-neutral-200 my-auto">
-        
-        {/* GreenShop Signature Emerald Green Header Bar */}
-        <div className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-600 px-5 py-4 text-white flex items-center justify-between shadow-lg shadow-emerald-950/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-[2px] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-[#0c1712] border border-emerald-800/60 rounded-xl overflow-hidden shadow-2xl text-neutral-100 my-auto">
+        {/* GreenShop Signature Green Header */}
+        <div className="bg-emerald-700 px-5 py-4 text-white flex items-center justify-between border-b border-emerald-600/50">
           <div className="flex items-center gap-3">
-            {/* GreenShop Shopping Bag Logo */}
-            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-md">
+            <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center border border-white/25">
               <ShoppingBag className="w-5 h-5 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xl font-black tracking-tight flex items-center">
-                  Green<span className="text-emerald-100">Shop</span>
-                </span>
-                <span className="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full text-white uppercase tracking-wider">
-                  Member
-                </span>
+                <span className="text-lg font-extrabold tracking-tight">GreenShop</span>
               </div>
-              <p className="text-[11px] text-emerald-100 font-medium flex items-center gap-1">
+              <p className="text-[11px] text-emerald-50 flex items-center gap-1">
                 <Leaf className="w-3 h-3 inline text-emerald-200" />
-                <span>{mode === 'signup' ? 'নতুন অ্যাকাউন্ট খুলুন (Sign Up)' : 'গ্রিনশপে লগইন করুন (Log In)'}</span>
+                <span>
+                  {mode === 'signup'
+                    ? 'নতুন অ্যাকাউন্ট খুলুন (Sign Up)'
+                    : 'গ্রিনশপে লগইন করুন (Log In)'}
+                </span>
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full bg-black/20 hover:bg-black/35 text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-black/20 hover:bg-black/35 text-white transition-colors cursor-pointer"
             title="বন্ধ করুন"
           >
             <X className="w-5 h-5" />
@@ -133,53 +130,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
 
         {/* Success View */}
         {successUser ? (
-          <div className="p-8 text-center space-y-4 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center border-2 border-emerald-500/40">
-              <CheckCircle2 className="w-10 h-10" />
+          <div className="p-8 text-center space-y-3">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/35">
+              <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">লগইন সফল হয়েছে!</h3>
-              <p className="text-xs text-emerald-400 mt-1 font-medium">
+              <h3 className="text-base font-bold text-white">লগইন সফল হয়েছে!</h3>
+              <p className="text-xs text-emerald-400 mt-1 font-semibold">
                 স্বাগতম, {successUser.name}
               </p>
               <p className="text-[11px] text-neutral-400 mt-1">
-                আপনার গ্রিনশপ প্রোফাইল নাম ও অ্যাকাউন্ট সম্পূর্ণ সক্রিয় হয়েছে।
+                আপনার গ্রিনশপ প্রোফাইল ও অ্যাকাউন্ট সম্পূর্ণ সক্রিয় হয়েছে।
               </p>
             </div>
           </div>
         ) : (
           <div className="p-5 sm:p-6 space-y-4">
-
-            {/* Quick 1-Click Instant GreenShop Login Button */}
             <button
               type="button"
               onClick={handleInstantDemoLogin}
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg shadow-emerald-950/50 cursor-pointer group border border-emerald-400/30"
+              className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-              </div>
               <span>১-ক্লিকে গ্রিনশপ অ্যাকাউন্ট চালু করুন</span>
-              <ArrowRight className="w-4 h-4 ml-auto group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4" />
             </button>
 
-            {/* Divider */}
-            <div className="relative flex items-center justify-center my-2">
-              <div className="border-t border-[#2b2d39] w-full"></div>
-              <span className="bg-[#16171d] px-3 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider shrink-0">
-                অথবা বিস্তারিত পূরণ করুন
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-emerald-900/60 w-full"></div>
+              <span className="bg-[#0c1712] px-3 text-[11px] font-medium text-neutral-400 shrink-0">
+                অথবা তথ্য পূরণ করুন
               </span>
             </div>
 
-            {/* Mode Selector Tabs (Sign Up vs Log In) */}
-            <div className="grid grid-cols-2 gap-2 bg-[#101115] p-1 rounded-xl border border-[#262833]">
+            <div className="grid grid-cols-2 gap-1.5 bg-[#08100c] p-1 rounded-lg border border-emerald-900/50">
               <button
                 type="button"
-                onClick={() => setMode('signup')}
-                className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                onClick={() => {
+                  setMode('signup');
+                  setRecoveryNotice(false);
+                }}
+                className={`py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
+                    ? 'bg-emerald-600 text-white'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -187,10 +180,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
               </button>
               <button
                 type="button"
-                onClick={() => setMode('login')}
-                className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                onClick={() => {
+                  setMode('login');
+                  setRecoveryNotice(false);
+                }}
+                className={`py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
+                    ? 'bg-emerald-600 text-white'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -198,11 +194,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
               </button>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-3">
               {mode === 'signup' && (
                 <>
-                  {/* Name Fields */}
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-medium text-neutral-300 mb-1">
@@ -214,7 +208,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                         onChange={(e) => setFirstName(e.target.value)}
                         required
                         placeholder="যেমন: রুপম"
-                        className="w-full bg-[#101115] text-white text-xs px-3 py-2.5 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none transition-colors"
+                        className="w-full bg-[#08100c] text-white text-xs px-3 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
                     <div>
@@ -227,12 +221,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                         onChange={(e) => setLastName(e.target.value)}
                         required
                         placeholder="যেমন: ইসলাম"
-                        className="w-full bg-[#101115] text-white text-xs px-3 py-2.5 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none transition-colors"
+                        className="w-full bg-[#08100c] text-white text-xs px-3 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  {/* Avatar Picker Preview */}
                   <div>
                     <label className="block text-[11px] font-medium text-neutral-300 mb-1.5">
                       প্রোফাইল ছবি নির্বাচন করুন
@@ -243,9 +236,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                           key={idx}
                           type="button"
                           onClick={() => setAvatarIndex(idx)}
-                          className={`relative rounded-full overflow-hidden border-2 transition-all p-0.5 cursor-pointer ${
+                          className={`rounded-full overflow-hidden border-2 transition-all p-0.5 cursor-pointer ${
                             avatarIndex === idx
-                              ? 'border-emerald-400 scale-110 shadow-md shadow-emerald-500/30'
+                              ? 'border-emerald-400'
                               : 'border-transparent opacity-60 hover:opacity-100'
                           }`}
                         >
@@ -261,7 +254,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                 </>
               )}
 
-              {/* Mobile number or Email */}
               <div>
                 <label className="block text-[11px] font-medium text-neutral-300 mb-1">
                   মোবাইল নম্বর অথবা ইমেইল ঠিকানা
@@ -274,12 +266,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                     onChange={(e) => setEmailOrPhone(e.target.value)}
                     required
                     placeholder="017XX-XXXXXX বা email@gmail.com"
-                    className="w-full bg-[#101115] text-white text-xs pl-9 pr-3 py-2.5 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none transition-colors"
+                    className="w-full bg-[#08100c] text-white text-xs pl-9 pr-3 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-[11px] font-medium text-neutral-300">
@@ -288,8 +279,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                   {mode === 'login' && (
                     <button
                       type="button"
-                      onClick={() => alert('পাসওয়ার্ড রিকভারি কোড আপনার মোবাইলে পাঠানো হয়েছে।')}
-                      className="text-[10px] text-emerald-400 hover:underline"
+                      onClick={() => setRecoveryNotice(true)}
+                      className="text-[11px] text-emerald-400 font-medium hover:underline cursor-pointer"
                     >
                       পাসওয়ার্ড ভুলে গেছেন?
                     </button>
@@ -303,23 +294,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="পাসওয়ার্ড লিখুন"
-                    className="w-full bg-[#101115] text-white text-xs pl-9 pr-9 py-2.5 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none transition-colors"
+                    className="w-full bg-[#08100c] text-white text-xs pl-9 pr-9 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 text-neutral-500 hover:text-neutral-300 cursor-pointer"
+                    className="absolute right-3 text-neutral-400 hover:text-neutral-200 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {recoveryNotice && (
+                  <p className="text-[11px] text-emerald-300 mt-1.5 bg-emerald-950/60 border border-emerald-500/35 px-2.5 py-1.5 rounded-md">
+                    পাসওয়ার্ড রিকভারি কোড আপনার দেওয়া মোবাইল/ইমেইলে পাঠানো হয়েছে।
+                  </p>
+                )}
               </div>
 
-              {/* Date of Birth & Gender in Signup */}
               {mode === 'signup' && (
                 <>
                   <div>
-                    <label className="block text-[11px] font-medium text-neutral-300 mb-1 flex items-center gap-1">
+                    <label className="text-[11px] font-medium text-neutral-300 mb-1 flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-emerald-400" />
                       <span>জন্মতারিখ (Date of Birth)</span>
                     </label>
@@ -327,7 +322,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                       <select
                         value={birthDay}
                         onChange={(e) => setBirthDay(e.target.value)}
-                        className="bg-[#101115] text-white text-xs px-2 py-2 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none cursor-pointer"
+                        className="bg-[#08100c] text-white text-xs px-2 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none cursor-pointer"
                       >
                         {Array.from({ length: 31 }, (_, i) => (
                           <option key={i + 1} value={String(i + 1).padStart(2, '0')}>
@@ -338,7 +333,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                       <select
                         value={birthMonth}
                         onChange={(e) => setBirthMonth(e.target.value)}
-                        className="bg-[#101115] text-white text-xs px-2 py-2 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none cursor-pointer"
+                        className="bg-[#08100c] text-white text-xs px-2 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none cursor-pointer"
                       >
                         <option value="01">জানুয়ারি</option>
                         <option value="02">ফেব্রুয়ারি</option>
@@ -356,7 +351,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                       <select
                         value={birthYear}
                         onChange={(e) => setBirthYear(e.target.value)}
-                        className="bg-[#101115] text-white text-xs px-2 py-2 rounded-xl border border-[#2b2d39] focus:border-emerald-500 focus:outline-none cursor-pointer"
+                        className="bg-[#08100c] text-white text-xs px-2 py-2 rounded-lg border border-emerald-900/60 focus:border-emerald-500 focus:outline-none cursor-pointer"
                       >
                         {Array.from({ length: 45 }, (_, i) => 2015 - i).map((yr) => (
                           <option key={yr} value={String(yr)}>
@@ -367,13 +362,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                     </div>
                   </div>
 
-                  {/* Gender Selector */}
                   <div>
                     <label className="block text-[11px] font-medium text-neutral-300 mb-1">
                       লিঙ্গ (Gender)
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                      <label className="flex items-center justify-between p-2 rounded-xl bg-[#101115] border border-[#2b2d39] cursor-pointer text-xs">
+                      <label className="flex items-center justify-between p-2 rounded-lg bg-[#08100c] border border-emerald-900/60 cursor-pointer text-xs text-neutral-200">
                         <span>মহিলা</span>
                         <input
                           type="radio"
@@ -383,7 +377,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                           className="accent-emerald-500"
                         />
                       </label>
-                      <label className="flex items-center justify-between p-2 rounded-xl bg-[#101115] border border-[#2b2d39] cursor-pointer text-xs">
+                      <label className="flex items-center justify-between p-2 rounded-lg bg-[#08100c] border border-emerald-900/60 cursor-pointer text-xs text-neutral-200">
                         <span>পুরুষ</span>
                         <input
                           type="radio"
@@ -393,7 +387,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                           className="accent-emerald-500"
                         />
                       </label>
-                      <label className="flex items-center justify-between p-2 rounded-xl bg-[#101115] border border-[#2b2d39] cursor-pointer text-xs">
+                      <label className="flex items-center justify-between p-2 rounded-lg bg-[#08100c] border border-emerald-900/60 cursor-pointer text-xs text-neutral-200">
                         <span>অন্যান্য</span>
                         <input
                           type="radio"
@@ -408,30 +402,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                 </>
               )}
 
-              {/* Submit Button */}
               <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 text-white font-black text-sm rounded-xl transition-all shadow-lg shadow-emerald-950/50 cursor-pointer flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 active:scale-[0.99] border border-emerald-400/30"
+                  className="w-full py-2.5 text-white font-semibold text-sm rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500"
                 >
                   {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : mode === 'signup' ? (
-                    'গ্রিনশপ অ্যাকাউন্ট তৈরি করুন (Sign Up)'
+                    'গ্রিনশপ অ্যাকাউন্ট তৈরি করুন'
                   ) : (
-                    'লগইন করুন (Log In)'
+                    'লগইন করুন'
                   )}
                 </button>
               </div>
             </form>
 
-            {/* Bottom Security Guarantee */}
-            <div className="pt-2 flex items-center justify-center gap-1.5 text-[10px] text-neutral-400 border-t border-[#23252f]">
+            <div className="pt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400 border-t border-emerald-900/50">
               <Shield className="w-3.5 h-3.5 text-emerald-400" />
-              <span>GreenShop Secured Authentication & Privacy Guaranteed</span>
+              <span>GreenShop Secured Account & Privacy</span>
             </div>
-
           </div>
         )}
       </div>
